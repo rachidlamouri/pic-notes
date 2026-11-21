@@ -1,5 +1,3 @@
-#!bash
-
 printTopLevel() {
   FORMATTED=`echo "$1" | sed 's/^/- /'`
   echo "$FORMATTED"
