@@ -2,7 +2,7 @@
   "name": "pic-notes",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "npx ts-node src/tag-language/searchParser.test.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@swc/core": "^1.7.12",
@@ -17,6 +17,8 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/node": "^24.5.0"
+    "@types/node": "^24.5.0",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
   }
 }
