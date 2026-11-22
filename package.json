@@ -1,8 +1,11 @@
 {
   "name": "pic-notes",
   "scripts": {
+    "format": "prettier --write .",
+    "lint-formatting": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "precheck": "npm run typecheck && npm run lint-formatting && npm test"
   },
   "dependencies": {
     "@swc/core": "^1.7.12",
