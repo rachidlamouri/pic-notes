@@ -3,7 +3,7 @@ import {
   MetadataManager,
   TagValue,
 } from '../../../../commands/metadataManager';
-import { assertIsNotUndefined } from '../../../../utils/assertIsNotUndefined';
+import { assertIsNotUndefined } from '../../../../utils/undefined/assertIsNotUndefined';
 import { LookupOperationNodeName } from '../searchOperationNodeName';
 import { LookupOperationNode } from './lookupOperationNode';
 

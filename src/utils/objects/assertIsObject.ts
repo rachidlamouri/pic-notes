@@ -1,4 +1,4 @@
-import { assertIsString } from './assertIsString';
+import { assertIsString } from '../strings/assertIsString';
 
 export function assertIsObject(
   value: unknown,

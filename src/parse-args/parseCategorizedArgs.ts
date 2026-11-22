@@ -1,4 +1,4 @@
-import { hasExactlyOne } from '../utils/hasExactlyOne';
+import { hasExactlyOne } from '../utils/lists/hasExactlyOne';
 import { CategorizedArgs, CategorizedArgOption } from './categorizeArgs';
 import { OptionConfig } from './optionConfig';
 import { ParseableType } from './parseableType';

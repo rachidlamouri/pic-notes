@@ -1,5 +1,5 @@
 import P from 'parsimmon';
-import { isArray } from '../utils/assertIsArray';
+import { isArray } from '../utils/lists/assertIsArray';
 import { Constructor } from 'type-fest';
 import { createLanguage, parserDebugger, ul } from './parserUtils';
 import {

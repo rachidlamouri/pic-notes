@@ -1,6 +1,6 @@
 import { ParseableType } from '../../parse-args/parseableType';
 import { parseArgs } from '../../parse-args/parseArgs';
-import { assertIsString } from '../../utils/assertIsString';
+import { assertIsString } from '../../utils/strings/assertIsString';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
 import { printMeta, printNoData } from '../print';

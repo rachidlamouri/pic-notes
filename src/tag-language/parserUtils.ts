@@ -1,5 +1,5 @@
 import P from 'parsimmon';
-import { debug } from '../utils/debug';
+import { debug } from '../utils/debug/debug';
 
 type ParserResultType<TParser extends P.Parser<unknown>> =
   TParser extends P.Parser<infer TResult> ? TResult : never;

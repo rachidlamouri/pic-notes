@@ -1,5 +1,5 @@
 import { tag } from 'type-fest/source/opaque';
-import { assertIsNotUndefined } from '../utils/assertIsNotUndefined';
+import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
 import { Meta, MetadataManager } from './metadataManager';
 import c from 'chalk';
 

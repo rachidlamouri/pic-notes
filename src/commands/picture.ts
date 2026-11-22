@@ -1,6 +1,6 @@
 import { Timestamp } from './timestamp';
-import { assertIsNotNull } from '../utils/assertIsNotNull';
-import { assertIsNotUndefined } from '../utils/assertIsNotUndefined';
+import { assertIsNotNull } from '../utils/null/assertIsNotNull';
+import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
 import fs from 'fs';
 
 export class Picture {

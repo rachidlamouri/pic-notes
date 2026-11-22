@@ -2,14 +2,17 @@ import {
   assertIsStringArray,
   assertIsArray,
   isArray,
-} from '../utils/assertIsArray';
-import { assertIsNotUndefined } from '../utils/assertIsNotUndefined';
-import { assertHasStringValues, assertIsObject } from '../utils/assertIsObject';
-import { assertIsString, isString } from '../utils/assertIsString';
+} from '../utils/lists/assertIsArray';
+import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
+import {
+  assertHasStringValues,
+  assertIsObject,
+} from '../utils/objects/assertIsObject';
+import { assertIsString, isString } from '../utils/strings/assertIsString';
 import { PicturesManager } from './picturesManager';
 import fs from 'fs';
 import { withExit } from './withExit';
-import { assertHasExactlyZero } from '../utils/assertHasExactlyZero';
+import { assertHasExactlyZero } from '../utils/lists/assertHasExactlyZero';
 import { unknown, z } from 'zod';
 import { HighlightSpanKind } from 'typescript';
 import { tl } from '../tag-language/tagParser';

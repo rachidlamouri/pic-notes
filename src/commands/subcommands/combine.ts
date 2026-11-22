@@ -5,7 +5,7 @@
 
 import { ParseableType } from '../../parse-args/parseableType';
 import { parseArgs } from '../../parse-args/parseArgs';
-import { assertIsNotNull } from '../../utils/assertIsNotNull';
+import { assertIsNotNull } from '../../utils/null/assertIsNotNull';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
 import fs from 'fs';
@@ -13,8 +13,8 @@ import zlib from 'node:zlib';
 import { PicturesManager } from '../picturesManager';
 import { withExit } from '../withExit';
 import { readFile } from 'fs/promises';
-import { Timer } from '../../utils/timer';
-import { assertIsNotUndefined } from '../../utils/assertIsNotUndefined';
+import { Timer } from '../../utils/time/timer';
+import { assertIsNotUndefined } from '../../utils/undefined/assertIsNotUndefined';
 import { printMetaList } from '../print';
 
 type Chunk = {

@@ -1,6 +1,6 @@
 import P from 'parsimmon';
 import { createLanguage, parserDebugger, ul } from './parserUtils';
-import { isArray } from '../utils/assertIsArray';
+import { isArray } from '../utils/lists/assertIsArray';
 
 type TagLanguage = {
   secondaryIndexKey: `${string}:${string}`;

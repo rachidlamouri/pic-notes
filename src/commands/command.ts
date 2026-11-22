@@ -1,7 +1,7 @@
 import { ParseableType } from '../parse-args/parseableType';
 import { parseArgs } from '../parse-args/parseArgs';
-import { assertIsNotNull } from '../utils/assertIsNotNull';
-import { assertIsNotUndefined } from '../utils/assertIsNotUndefined';
+import { assertIsNotNull } from '../utils/null/assertIsNotNull';
+import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
 import { CommandsByName } from './buildCommandsByName';
 import { CommandName, isCommandName } from './commandName';
 import { MetadataManager } from './metadataManager';

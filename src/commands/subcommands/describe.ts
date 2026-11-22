@@ -1,7 +1,7 @@
 import { ParseableType } from '../../parse-args/parseableType';
 import { parseArgs } from '../../parse-args/parseArgs';
 import { AddDescriptionOperationNode } from '../../tag-language/nodes/modification-nodes/addDescriptionOperationNode';
-import { assertIsString } from '../../utils/assertIsString';
+import { assertIsString } from '../../utils/strings/assertIsString';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
 import { printMeta, printNoData } from '../print';

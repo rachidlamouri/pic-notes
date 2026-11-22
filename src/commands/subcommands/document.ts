@@ -1,5 +1,5 @@
 import { parseArgs } from '../../parse-args/parseArgs';
-import { assertIsNotUndefined } from '../../utils/assertIsNotUndefined';
+import { assertIsNotUndefined } from '../../utils/undefined/assertIsNotUndefined';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
 import { withExit } from '../withExit';

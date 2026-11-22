@@ -1,4 +1,4 @@
-import { assertIsNotUndefined } from '../utils/assertIsNotUndefined';
+import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
 import { OptionConfig } from './optionConfig';
 import { ParseableType } from './parseableType';
 

@@ -7,7 +7,7 @@ import {
 import { createLanguage, parserDebugger, ul } from './parserUtils';
 import P from 'parsimmon';
 import { tl } from './tagParser';
-import { assertIsArray } from '../utils/assertIsArray';
+import { assertIsArray } from '../utils/lists/assertIsArray';
 import { RemoveTagOperationNode } from './nodes/modification-nodes/removeTagOperationNode';
 import { SoftSetValueOperationNode } from './nodes/modification-nodes/softSetValueOperationNode';
 import { HardSetValueOperationNode } from './nodes/modification-nodes/hardSetValueOperationNode';

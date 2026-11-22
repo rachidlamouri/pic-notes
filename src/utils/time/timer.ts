@@ -1,4 +1,4 @@
-import { assertIsNotNull } from './assertIsNotNull';
+import { assertIsNotNull } from '../null/assertIsNotNull';
 
 const doDebug = false;
 

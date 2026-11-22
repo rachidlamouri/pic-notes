@@ -1,10 +1,10 @@
-import { debug } from '../utils/debug';
+import { debug } from '../utils/debug/debug';
 import { Picture } from './picture';
 import fs from 'fs';
 import { posix } from 'path';
 import { withExit } from './withExit';
 import { printNoData } from './print';
-import { assertIsNotUndefined } from '../utils/assertIsNotUndefined';
+import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
 
 export class PicturesManager {
   pictureList: Picture[] = [];
