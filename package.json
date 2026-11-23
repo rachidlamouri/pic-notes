@@ -1,6 +1,7 @@
 {
   "name": "pic-notes",
   "scripts": {
+    "enable-dev-mode": "touch .dev-mode",
     "format": "prettier --write .",
     "lint-formatting": "prettier --check .",
     "typecheck": "tsc --noEmit",

@@ -243,27 +243,33 @@ notes list-index potato
 
 ### Document
 
-Opens a text editor for viewing user-generated documentation about tag names. Also works for tag values corresponding to secondary index tags. Save and close the text file to save the documentation.
+Prints user-generated documentation about tag names. Also works for tag values corresponding to secondary index tags. Pass `--write` to open a text editor instead. Save and close the text file to save the documentation.
 
 ```sh
-# Example 1: List documentation for all primary index tag names
+# Example 1: Print documentation for all primary index tag names
 notes document
 
-# Text File Example 1:
+# Output Example 1:
 # tag-name-1 | description 1
 # tag-name-2 |
 # tag-name-3 | description 3
 # tag-name-4 |
 
 
-# Example 2: List documentation for all secondary index keys for the tag "potato"
+# Example 2: Print documentation for all secondary index keys for the tag "potato"
 notes document potato
 
-# Text File Example 1:
+# Output Example 2:
 # potato:tag-value-1 | description 1
 # potato:tag-value-2 |
 # potato:tag-value-3 | description 3
 # potato:tag-value-4 |
 
 
+# Example 3: Edit documentation for all primary index tag names
+notes document --write
+
+
+# Example 4: Edit documentation for all secondary index keys for the tag "potato"
+notes document --write potato
 ```
