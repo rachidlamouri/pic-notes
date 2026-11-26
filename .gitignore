@@ -2,6 +2,7 @@
 .metadata
 .notes-config
 backup/
+coverage/
 freeform/
 node_modules/
 pics/

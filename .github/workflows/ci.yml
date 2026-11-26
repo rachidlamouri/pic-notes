@@ -27,7 +27,7 @@ jobs:
 
       - run: npm run lint-formatting
 
-      - run: npm test
+      - run: npm run test:coverage
 
       - name: lint uncommitted changes
         run: |
