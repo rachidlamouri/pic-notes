@@ -1,4 +1,6 @@
-import { hasExactlyOne } from '../utils/lists/hasExactlyOne';
+import { isEmptyton } from '../utils/lists/isEmptyton';
+import { isMultiton } from '../utils/lists/isMultiton';
+import { toOmniton } from '../utils/lists/toOmniton';
 import { CategorizedArgs, CategorizedArgOption } from './categorizeArgs';
 import { OptionConfig } from './optionConfig';
 import { ParseableType } from './parseableType';
@@ -90,13 +92,14 @@ export const parseCategorizedArgs = <
         } satisfies ParsedStringList;
       }
 
-      if (!hasExactlyOne(option.variables)) {
+      const variables = toOmniton(option.variables);
+      if (isEmptyton(variables) || isMultiton(variables)) {
         throw new ParseArgsError(
-          `Option "${config.name}" must have exactly one variable.`,
+          `Option "${config.name}" must be a singleton.`,
         );
       }
 
-      const value = option.variables[0];
+      const value = variables[0];
 
       if (config.type === ParseableType.String) {
         return {

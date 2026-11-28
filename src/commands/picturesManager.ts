@@ -4,7 +4,16 @@ import fs from 'fs';
 import { posix } from 'path';
 import { withExit } from './withExit';
 import { printNoData } from './print';
-import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
+import { isMultiton } from '../utils/lists/isMultiton';
+import {
+  extractItem,
+  isRemainingListItem,
+  splitList,
+} from '../utils/lists/splitList';
+import { toOmniton } from '../utils/lists/toOmniton';
+import { Omniton } from '../utils/lists/ListCardinality';
+import { CustomMap } from '../utils/custom-collections/CustomMap';
+import { CustomList } from '../utils/custom-collections/CustomList';
 
 export class PicturesManager {
   pictureList: Picture[] = [];
@@ -87,22 +96,24 @@ export class PicturesManager {
         return new Picture(fileName, filePath);
       });
 
-    const picturesById: Record<string, Picture[]> = {};
-    pictures.forEach((picture) => {
-      const list = picturesById[picture.id] ?? [];
-      list.push(picture);
-      picturesById[picture.id] = list;
+    const pictureById = new CustomMap<string, Picture[], Picture>({
+      initialSubentries: pictures.map((picture) => {
+        return [picture.id, picture] as const;
+      }),
+      createValue: CustomList.createList,
+      updateValue: CustomList.updateList,
     });
 
-    const invalidEntries = Object.entries(picturesById).filter(([, list]) => {
-      return list.length > 1;
+    const [indexedPictureMultitonList] = splitList({
+      list: pictureById.listValues().map(toOmniton),
+      predicates: [isMultiton, isRemainingListItem],
     });
 
-    if (invalidEntries.length > 0) {
-      const formattedMessage = invalidEntries
-        .flatMap(([id, duplicates]) => {
+    const pictureMultitonList = indexedPictureMultitonList.map(extractItem);
+    if (pictureMultitonList.length > 0) {
+      const formattedMessage = pictureMultitonList
+        .flatMap((duplicates) => {
           const firstDuplicate = duplicates[0];
-          assertIsNotUndefined(firstDuplicate);
 
           return [
             `  ${firstDuplicate.transformedFileName}`,

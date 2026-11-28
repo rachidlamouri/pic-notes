@@ -7,7 +7,7 @@ import {
 import { createLanguage, parserDebugger, ul } from './parserUtils';
 import P from 'parsimmon';
 import { tl } from './tagParser';
-import { assertIsArray } from '../utils/lists/assertIsArray';
+import { assertIsList } from '../utils/lists/isList';
 import { RemoveTagOperationNode } from './nodes/modification-nodes/removeTagOperationNode';
 import { SoftSetValueOperationNode } from './nodes/modification-nodes/softSetValueOperationNode';
 import { HardSetValueOperationNode } from './nodes/modification-nodes/hardSetValueOperationNode';
@@ -58,7 +58,10 @@ const modificationLanguage = createLanguage<ModificationLanguage>(
             const operations: GenericModificationOperationNode[] = [];
             let nextResult: unknown = result;
             do {
-              assertIsArray(nextResult);
+              assertIsList(
+                nextResult,
+                '"l.expression" nests couples until it ends with null',
+              );
 
               const [operation] = nextResult;
               assertIsModificationOperationNode(operation);

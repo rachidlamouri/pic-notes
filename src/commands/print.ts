@@ -1,5 +1,7 @@
 import { tag } from 'type-fest/source/opaque';
-import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
+import { isEmptyton } from '../utils/lists/isEmptyton';
+import { isSingleton } from '../utils/lists/isSingleton';
+import { toOmniton } from '../utils/lists/toOmniton';
 import { Meta, MetadataManager } from './metadataManager';
 import c from 'chalk';
 
@@ -45,16 +47,17 @@ export const printMeta = (
         const tagNameColor = indexSet.has(tag.name) ? c.cyanBright : c.cyan;
         const valueColor = indexSet.has(tag.name) ? c.italic.bold.gray : c.gray;
 
+        const mutableValueList = tag.getValueList();
+        const valueList = toOmniton(mutableValueList);
+
         let value: string;
-        if (tag.valueCount === 0) {
+        if (isEmptyton(valueList)) {
           value = '';
-        } else if (tag.valueCount === 1) {
-          const valueSingleton = tag.getValueList()[0];
-          assertIsNotUndefined(valueSingleton);
-          value = `${valueColor(valueSingleton)}`;
+        } else if (isSingleton(valueList)) {
+          value = `${valueColor(valueList[0])}`;
         } else {
-          const valueList = `${tag.getValueList().toSorted().join(c.white(', '))}`;
-          value = `[${valueColor(valueList)}]`;
+          const joinedValues = valueList.toSorted().join(c.white(', '));
+          value = `[${valueColor(joinedValues)}]`;
         }
 
         return `${tagNameColor(tagName)}: ${value}`;
@@ -83,7 +86,7 @@ export const printNoData = () => {
 };
 
 export const printMetaList = (
-  metaList: Meta[],
+  metaList: readonly Meta[],
   metadataManager: MetadataManager,
 ) => {
   if (metaList.length === 0) {

@@ -1,7 +1,6 @@
 import { ParseableType } from '../parse-args/parseableType';
 import { parseArgs } from '../parse-args/parseArgs';
-import { assertIsNotNull } from '../utils/null/assertIsNotNull';
-import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
+import { assertIsGuaranteed } from '../utils/undefined/assertIsGuaranteed';
 import { CommandsByName } from './buildCommandsByName';
 import { CommandName, isCommandName } from './commandName';
 import { MetadataManager } from './metadataManager';
@@ -80,14 +79,13 @@ export abstract class Command<TCommandName extends CommandName>
     const { year, month, day, hour, minuteTens, minuteOnes, second } =
       match.groups;
 
-    const minute =
-      minuteTens !== undefined && minuteOnes !== undefined
-        ? minuteTens + minuteOnes
-        : undefined;
+    const guarantee = 'ID_REGEX only makes year, month and day optional';
+    assertIsGuaranteed(hour, guarantee);
+    assertIsGuaranteed(minuteTens, guarantee);
+    assertIsGuaranteed(minuteOnes, guarantee);
+    assertIsGuaranteed(second, guarantee);
 
-    assertIsNotUndefined(hour);
-    assertIsNotUndefined(minute);
-    assertIsNotUndefined(second);
+    const minute = minuteTens + minuteOnes;
 
     const timestamp = new Timestamp(year, month, day, hour, minute, second);
     return timestamp.hash;

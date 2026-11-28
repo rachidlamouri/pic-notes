@@ -1,5 +1,5 @@
 import P from 'parsimmon';
-import { isArray } from '../utils/lists/assertIsArray';
+import { isList } from '../utils/lists/isList';
 import { Constructor } from 'type-fest';
 import { createLanguage, parserDebugger, ul } from './parserUtils';
 import {
@@ -58,7 +58,7 @@ const isAccumulatedOperation = (
   datum: unknown,
 ): datum is AccumulatedOperation => {
   return (
-    isArray(datum) &&
+    isList(datum) &&
     (datum.length === 2 || datum.length === 3) &&
     isOperator(datum[0]) &&
     datum[1] instanceof SearchOperationNode

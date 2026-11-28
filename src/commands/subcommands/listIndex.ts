@@ -1,7 +1,7 @@
 import { parseArgs } from '../../parse-args/parseArgs';
-import { assertIsNotUndefined } from '../../utils/undefined/assertIsNotUndefined';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
+import { assertTagMapHasTag } from '../metadataManager';
 import { withExit } from '../withExit';
 
 export class ListIndex extends Command<CommandName.ListIndex> {
@@ -21,29 +21,28 @@ export class ListIndex extends Command<CommandName.ListIndex> {
       positionals.length === 0 ? null : new Set(positionals);
     const hasTagNameFilter = tagNameFilter !== null;
 
-    const allTagNames = Object.keys(this.metadataManager.metadata.primaryIndex);
-    const filteredTagNames = allTagNames
-      .filter((tagName) => {
+    const allTagEntries = Object.entries(
+      this.metadataManager.metadata.primaryIndex,
+    );
+    const filteredEntries = allTagEntries
+      .filter(([tagName]) => {
         const result = !hasTagNameFilter || tagNameFilter.has(tagName);
         return result;
       })
-      .toSorted((a, b) => a.localeCompare(b));
+      .toSorted(([tagNameA], [tagNameB]) => tagNameA.localeCompare(tagNameB));
 
-    const filteredTagNamesAndValues = filteredTagNames.map<
+    const filteredTagNamesAndValues = filteredEntries.map<
       [string, Set<string>]
-    >((tagName) => {
+    >(([tagName, indexValue]) => {
       if (!hasTagNameFilter) {
         return [tagName, new Set()] as const;
       }
 
-      const ids = this.metadataManager.metadata.primaryIndex[tagName]?.ids;
-      assertIsNotUndefined(ids);
-
-      const allValues = [...ids.values()]
+      const allValues = [...indexValue.ids.values()]
         .flatMap((id) => {
           const meta = this.metadataManager.getMetaById(id);
           const tag = meta.tagMap.get(tagName);
-          assertIsNotUndefined(tag);
+          assertTagMapHasTag(tag);
           const subvalues = tag.getValueList();
           return subvalues;
         })

@@ -1,5 +1,8 @@
-import { IdSet, MetadataManager } from '../../../../commands/metadataManager';
-import { assertIsNotUndefined } from '../../../../utils/undefined/assertIsNotUndefined';
+import {
+  assertTagMapHasTag,
+  IdSet,
+  MetadataManager,
+} from '../../../../commands/metadataManager';
 import { LookupOperationNodeName } from '../searchOperationNodeName';
 import { LookupOperationNode } from './lookupOperationNode';
 
@@ -17,7 +20,7 @@ export class HasExactTagValuesOperationNode extends LookupOperationNode<LookupOp
 
     const matchingMetaList = metaList.filter((meta) => {
       const tag = meta.tagMap.get(this.tagName);
-      assertIsNotUndefined(tag);
+      assertTagMapHasTag(tag);
       const result =
         this.tagValueList.length === tag.valueCount &&
         this.tagValueList.every((value) => tag.hasValue(value));

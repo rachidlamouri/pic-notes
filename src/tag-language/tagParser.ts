@@ -1,6 +1,6 @@
 import P from 'parsimmon';
 import { createLanguage, parserDebugger, ul } from './parserUtils';
-import { isArray } from '../utils/lists/assertIsArray';
+import { isList } from '../utils/lists/isList';
 
 type TagLanguage = {
   secondaryIndexKey: `${string}:${string}`;
@@ -62,7 +62,7 @@ const tagLanguage = createLanguage<TagLanguage>(parserDebugger, {
           primeResult: unknown,
         ): asserts primeResult is TagLanguage['tagValueListExpressionPrime'] {
           if (
-            (isArray(primeResult) && primeResult.length === 2) ||
+            (isList(primeResult) && primeResult.length === 2) ||
             primeResult === null
           ) {
             return;

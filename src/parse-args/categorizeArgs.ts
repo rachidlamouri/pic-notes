@@ -1,6 +1,6 @@
-import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
 import { OptionConfig } from './optionConfig';
 import { ParseableType } from './parseableType';
+import { isRemainingListItem, splitList } from '../utils/lists/splitList';
 
 export type CategorizedArgOption = {
   name: string;
@@ -16,25 +16,26 @@ export const categorizeArgs = (
   optionConfigMap: Map<OptionConfig['name'], OptionConfig>,
   args: string[],
 ): CategorizedArgs => {
-  const firstOptionIndex = args.findIndex((arg) => arg.startsWith('--'));
+  const [indexedOptionArgs] = splitList({
+    list: args,
+    predicates: [
+      (arg): arg is string => arg.startsWith('--'),
+      isRemainingListItem,
+    ],
+  });
 
-  const initialPositionals =
-    firstOptionIndex === -1 ? args : args.slice(0, firstOptionIndex);
+  const exclusivePositionalEndIndex =
+    indexedOptionArgs[0]?.index ?? args.length;
+  const initialPositionals = args.slice(0, exclusivePositionalEndIndex);
 
-  const indicies = args
-    .map((arg, index) => {
-      return arg.startsWith('--') ? index : -1;
-    })
-    .filter((index) => index > -1);
+  const options = indexedOptionArgs.map((indexedOption, subsetIndex) => {
+    const optionArg = indexedOption.item;
+    const nextOptionArg = indexedOptionArgs[subsetIndex + 1];
+    const exclusiveStartIndex = indexedOption.index;
+    const exclusiveEndIndex = nextOptionArg?.index ?? args.length;
 
-  const options = indicies.map((optionIndex, listIndex) => {
-    const nextOptionIndex = indicies[listIndex + 1] ?? args.length;
-
-    const option = args[optionIndex];
-    assertIsNotUndefined(option);
-
-    const optionName = option.replace(/^--?/, '');
-    const variables = args.slice(optionIndex + 1, nextOptionIndex);
+    const optionName = optionArg.replace(/^--?/, '');
+    const variables = args.slice(exclusiveStartIndex + 1, exclusiveEndIndex);
 
     return {
       name: optionName,
@@ -42,7 +43,7 @@ export const categorizeArgs = (
     } satisfies CategorizedArgOption;
   });
 
-  const scatteredPositionals = options
+  const scatteredBooleanPositionals = options
     .filter((option) => {
       const optionConfig = optionConfigMap.get(option.name);
       return optionConfig?.type === ParseableType.Boolean;
@@ -50,7 +51,7 @@ export const categorizeArgs = (
     .flatMap((option) => option.variables);
 
   return {
-    positionals: [...initialPositionals, ...scatteredPositionals],
+    positionals: [...initialPositionals, ...scatteredBooleanPositionals],
     options,
   };
 };

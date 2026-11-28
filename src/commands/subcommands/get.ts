@@ -1,6 +1,6 @@
 import { ParseableType } from '../../parse-args/parseableType';
 import { parseArgs } from '../../parse-args/parseArgs';
-import { assertIsString } from '../../utils/strings/assertIsString';
+import { assertIsGuaranteed } from '../../utils/undefined/assertIsGuaranteed';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
 import { printMeta, printNoData } from '../print';
@@ -46,7 +46,7 @@ export class Get extends Command<CommandName.Get> {
 
       id = potentialId;
     } else {
-      assertIsString(inputId);
+      assertIsGuaranteed(inputId, '--latest XOR <id> is validated above');
       id = Command.parseInputId(inputId);
     }
 

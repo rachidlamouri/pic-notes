@@ -1,18 +1,9 @@
-import {
-  assertIsStringArray,
-  assertIsArray,
-  isArray,
-} from '../utils/lists/assertIsArray';
-import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
-import {
-  assertHasStringValues,
-  assertIsObject,
-} from '../utils/objects/assertIsObject';
-import { assertIsString, isString } from '../utils/strings/assertIsString';
+import { assertIsGuaranteed } from '../utils/undefined/assertIsGuaranteed';
+import { assertIsDefined } from '../utils/undefined/isDefined';
+import { Multiton } from '../utils/lists/ListCardinality';
 import { PicturesManager } from './picturesManager';
 import fs from 'fs';
 import { withExit } from './withExit';
-import { assertHasExactlyZero } from '../utils/lists/assertHasExactlyZero';
 import { unknown, z } from 'zod';
 import { HighlightSpanKind } from 'typescript';
 import { tl } from '../tag-language/tagParser';
@@ -148,7 +139,7 @@ export class Meta implements MetaInput {
 
   getTag(tagName: TagName): Tag {
     const tag = this.tagMap.get(tagName);
-    assertIsNotUndefined(tag);
+    assertIsDefined(tag, `Meta does not have a tag named ${tagName}`);
     return tag;
   }
 
@@ -466,6 +457,10 @@ class Config {
   }
 }
 
+export function assertTagMapHasTag(tag: Tag | undefined): asserts tag is Tag {
+  assertIsGuaranteed(tag, 'the tag index only lists meta that have the tag');
+}
+
 export class MetadataManager {
   metadata: Metadata = new Metadata({
     metaById: {},
@@ -485,28 +480,36 @@ export class MetadataManager {
     const pictureList = picsManager.pictureList;
     const { metadata, config } = this.read();
 
+    const picAndGuaranteedMetaList = pictureList.map((pic) => {
+      const guaranteedMeta = new Meta({
+        id: pic.id,
+        filePath: pic.filePath,
+        tagMap: metadata.metaById[pic.id]?.tagMap ?? new TagMap(),
+        description: metadata.metaById[pic.id]?.description,
+      });
+
+      return {
+        pic,
+        guaranteedMeta,
+      };
+    });
+
     const guaranteedMetaById: MetaById = Object.fromEntries(
-      pictureList.map((pic) => {
-        const guaranteedMeta = new Meta({
-          id: pic.id,
-          filePath: pic.filePath,
-          tagMap: metadata.metaById[pic.id]?.tagMap ?? new TagMap(),
-          description: metadata.metaById[pic.id]?.description,
-        });
-        return [pic.id, guaranteedMeta];
+      picAndGuaranteedMetaList.map(({ pic, guaranteedMeta }) => {
+        return [pic.id, guaranteedMeta] as const;
       }),
     );
 
-    const pictureTagList = pictureList.flatMap((pic) => {
-      const meta = guaranteedMetaById[pic.id];
-      assertIsNotUndefined(meta);
-      return meta.getAllTags().map((tag) => {
-        return {
-          pic,
-          tag,
-        };
-      });
-    });
+    const pictureTagList = picAndGuaranteedMetaList.flatMap(
+      ({ pic, guaranteedMeta }) => {
+        return guaranteedMeta.getAllTags().map((tag) => {
+          return {
+            pic,
+            tag,
+          };
+        });
+      },
+    );
 
     const guaranteedPrimaryIndex: PrimaryIndex = {};
     pictureTagList.forEach(({ pic, tag }) => {
@@ -729,9 +732,8 @@ export class MetadataManager {
     this.write(this.metadata);
   }
 
-  merge(metaList: Meta[]) {
+  merge(metaList: Multiton<Meta>) {
     const [firstMeta, ...otherMetaList] = metaList;
-    assertIsNotUndefined(firstMeta);
 
     otherMetaList.forEach((meta) => {
       meta.getAllTags().forEach((tag) => {

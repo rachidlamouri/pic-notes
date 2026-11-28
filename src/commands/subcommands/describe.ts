@@ -1,7 +1,7 @@
 import { ParseableType } from '../../parse-args/parseableType';
 import { parseArgs } from '../../parse-args/parseArgs';
 import { AddDescriptionOperationNode } from '../../tag-language/nodes/modification-nodes/addDescriptionOperationNode';
-import { assertIsString } from '../../utils/strings/assertIsString';
+import { assertIsGuaranteed } from '../../utils/undefined/assertIsGuaranteed';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
 import { printMeta, printNoData } from '../print';
@@ -52,7 +52,7 @@ export class Describe extends Command<CommandName.Describe> {
 
       id = potentialId;
     } else {
-      assertIsString(inputId);
+      assertIsGuaranteed(inputId, '--latest XOR <id> is validated above');
       id = Command.parseInputId(inputId);
     }
 

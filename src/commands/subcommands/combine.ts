@@ -5,7 +5,7 @@
 
 import { ParseableType } from '../../parse-args/parseableType';
 import { parseArgs } from '../../parse-args/parseArgs';
-import { assertIsNotNull } from '../../utils/null/assertIsNotNull';
+import { assertIsOperable } from '../../utils/operability/isOperable';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
 import fs from 'fs';
@@ -13,8 +13,9 @@ import zlib from 'node:zlib';
 import { PicturesManager } from '../picturesManager';
 import { withExit } from '../withExit';
 import { readFile } from 'fs/promises';
-import { Timer } from '../../utils/time/timer';
-import { assertIsNotUndefined } from '../../utils/undefined/assertIsNotUndefined';
+import { assertIsMultiton } from '../../utils/lists/isMultiton';
+import { mapTuple } from '../../utils/lists/mapTuple';
+import { toOmniton } from '../../utils/lists/toOmniton';
 import { printMetaList } from '../print';
 
 type Chunk = {
@@ -256,8 +257,8 @@ const decodeImage = (fileBuffer: Buffer) => {
     offset = nextOffset;
   }
 
-  assertIsNotNull(headerChunk);
-  assertIsNotNull(endChunk);
+  assertIsOperable(headerChunk, 'A PNG must have an IHDR chunk');
+  assertIsOperable(endChunk, 'A PNG must have an IEND chunk');
 
   const header = decodeImageHeader(headerChunk.data);
 
@@ -385,14 +386,11 @@ const decodeImage = (fileBuffer: Buffer) => {
 };
 
 const encodeImage = (image: Image) => {
-  const encodeTimer = new Timer().restart();
   const crc = Buffer.from(new Uint8Array(4)).fill(255);
 
   const signature = Buffer.from(
     expectedPNGSignature.split('').map((letter) => letter.charCodeAt(0)),
   );
-
-  encodeTimer.logElapsedSeconds('signature');
 
   const headerData = Buffer.concat([
     toUInt32(image.width),
@@ -401,16 +399,12 @@ const encodeImage = (image: Image) => {
     Buffer.from([8, 6, 0, 0, 0]),
   ]);
 
-  encodeTimer.logElapsedSeconds('header data');
-
   const headerChunk = Buffer.concat([
     toUInt32(headerData.length),
     Buffer.from('IHDR'),
     headerData,
     toUInt32(encodeCrc('IHDR', headerData)),
   ]);
-
-  encodeTimer.logElapsedSeconds('header chunk');
 
   const filteredScanlines: number[] = [];
   for (const scanline of image.scanlines) {
@@ -422,25 +416,20 @@ const encodeImage = (image: Image) => {
     }
   }
 
-  encodeTimer.logElapsedSeconds('filtered scanlines');
   const dataBuffer = Buffer.from(filteredScanlines);
-  encodeTimer.logElapsedSeconds('data buffer');
   const compressedBuffer = zlib.deflateSync(dataBuffer);
-  encodeTimer.logElapsedSeconds('compressed buffer');
   const dataChunk = Buffer.concat([
     toUInt32(compressedBuffer.length),
     Buffer.from('IDAT'),
     compressedBuffer,
     toUInt32(encodeCrc('IDAT', compressedBuffer)),
   ]);
-  encodeTimer.logElapsedSeconds('data chunk');
 
   const endChunk = Buffer.concat([
     toUInt32(0),
     Buffer.from('IEND'),
     toUInt32(encodeCrc('IEND', Buffer.from([]))),
   ]);
-  encodeTimer.logElapsedSeconds('end chunk');
 
   const imageBuffer = Buffer.concat([
     signature,
@@ -448,8 +437,6 @@ const encodeImage = (image: Image) => {
     dataChunk,
     endChunk,
   ]);
-
-  encodeTimer.logElapsedSeconds('image buffer');
 
   return imageBuffer;
 };
@@ -548,29 +535,24 @@ export class Combine extends Command<CommandName.Combine> {
           .map((meta) => meta.id)
       : [];
 
-    const allInputIds = [...explicitInputIds, ...latestInputIds];
+    const allInputIds = toOmniton([...explicitInputIds, ...latestInputIds]);
+    assertIsMultiton(allInputIds, 'combining needs two or more ids');
 
-    const parsedIds = allInputIds.map((id) => Command.parseInputId(id));
-    const metaList = parsedIds.map((id) => {
+    const parsedIds = mapTuple(allInputIds, (id) => Command.parseInputId(id));
+    const metaList = mapTuple(parsedIds, (id) => {
       return this.metadataManager.getMetaById(id);
     });
 
-    const allDecodeTimer = new Timer().restart();
     const doAsync = async () => {
       const subimages = await Promise.all(
         metaList.map((meta) => {
-          const decodeTimer = new Timer().restart();
           console.log(`  decoding: ${meta.filePath}`);
           return readFile(meta.filePath).then((buffer) => {
-            decodeTimer.logElapsedSeconds(
-              `FINSISHED DECODING ${meta.filePath}`,
-            );
             const image = decodeImage(buffer);
             return image;
           });
         }),
       );
-      allDecodeTimer.logElapsedSeconds('FINISHED DECODING ALL');
 
       const DEFAULT_PIXEL: Pixel = [0, 0, 0, 0];
 
@@ -633,7 +615,6 @@ export class Combine extends Command<CommandName.Combine> {
       let filesPathsToRecycle: string[];
       if (isAppend) {
         const [firstMeta, ...otherMeta] = metaList;
-        assertIsNotUndefined(firstMeta);
         filePathToBackupSingleton = [
           PicturesManager.createTemporaryBackup(firstMeta.filePath),
         ];

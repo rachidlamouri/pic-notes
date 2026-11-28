@@ -1,6 +1,7 @@
 import { Timestamp } from './timestamp';
-import { assertIsNotNull } from '../utils/null/assertIsNotNull';
-import { assertIsNotUndefined } from '../utils/undefined/assertIsNotUndefined';
+import { isOperable } from '../utils/operability/isOperable';
+import { isSuboperable } from '../utils/operability/isSuboperable';
+import { assertIsGuaranteed } from '../utils/undefined/assertIsGuaranteed';
 import fs from 'fs';
 
 export class Picture {
@@ -32,24 +33,25 @@ export class Picture {
   }
 
   static parseFileName(fileName: string) {
-    const matchingRegex = [
+    const match = [
       Picture.INPUT_FILE_NAME_REGEX,
       Picture.TRANSFORMED_FILE_NAME_REGEX,
-    ].find((regex) => regex.test(fileName));
+    ]
+      .map((regex) => fileName.match(regex))
+      .find(isOperable);
 
-    if (matchingRegex === undefined) {
+    if (isSuboperable(match)) {
       return null;
     }
 
-    const match = fileName.match(matchingRegex);
-    assertIsNotNull(match);
     const [_, year, month, day, hour, minute, second] = match;
-    assertIsNotUndefined(year);
-    assertIsNotUndefined(month);
-    assertIsNotUndefined(day);
-    assertIsNotUndefined(hour);
-    assertIsNotUndefined(minute);
-    assertIsNotUndefined(second);
+    const guarantee = 'all filename regexes capture a full datetime';
+    assertIsGuaranteed(year, guarantee);
+    assertIsGuaranteed(month, guarantee);
+    assertIsGuaranteed(day, guarantee);
+    assertIsGuaranteed(hour, guarantee);
+    assertIsGuaranteed(minute, guarantee);
+    assertIsGuaranteed(second, guarantee);
     const timestamp = new Timestamp(year, month, day, hour, minute, second);
     return timestamp;
   }
