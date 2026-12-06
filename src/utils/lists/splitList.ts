@@ -1,40 +1,133 @@
-import { type Simplify } from 'type-fest';
 import { CustomList } from '../custom-collections/CustomList';
 import { CustomMap } from '../custom-collections/CustomMap';
 import { type Entry } from '../custom-collections/Entry';
+import { type AnyUnaryFunction } from '../functions/AnyUnaryFunction';
 import {
-  type AnyPredicate,
-  type InferPredicateResult,
+  type AnyGenericPredicate,
+  type GenericPredicate,
+  type Predicate,
 } from '../functions/Predicate';
+import { passthrough } from '../functions/passthrough';
 import { assertIsGuaranteed } from '../undefined/assertIsGuaranteed';
 import { type Multiton } from './ListCardinality';
 import { assertIsEmptyList } from './isEmptyList';
 
-type SplitListProps<
-  TItem,
-  TPredicateTuple extends Multiton<AnyPredicate<TItem>>,
-> = {
-  list: readonly TItem[];
-  predicates: TPredicateTuple;
-};
-
-type ResultItem<TItem> = {
+export type ItemOrdinal<TItem> = {
   item: TItem;
   index: number;
 };
 
-type ResultSublistItem<
+type ConditionalTransform<
+  TPredicate extends AnyGenericPredicate,
+  TTransform extends AnyUnaryFunction,
+> = readonly [TPredicate, TTransform];
+
+type GenericConditionalTransform<TItem> = ConditionalTransform<
+  GenericPredicate<TItem>,
+  AnyUnaryFunction
+>;
+
+type PredicateConfig<TItem> =
+  | GenericPredicate<TItem>
+  | GenericConditionalTransform<TItem>;
+
+type NarrowedItem<TItem, TPredicate extends GenericPredicate<TItem>> =
+  TPredicate extends Predicate<TItem, infer TSubitem> ? TSubitem : TItem;
+
+type ItemOrdinalTransform<
   TItem,
-  TPredicate extends AnyPredicate<TItem>,
-> = ResultItem<InferPredicateResult<TItem, TPredicate>>;
+  TPredicate extends GenericPredicate<TItem>,
+  TOutput,
+> = (ordinal: ItemOrdinal<NarrowedItem<TItem, TPredicate>>) => TOutput;
+
+type GenericItemOrdinalTransform<TItem> = ItemOrdinalTransform<
+  TItem,
+  GenericPredicate<TItem>,
+  unknown
+>;
+
+type NormalizedPredicateConfig<
+  TPredicate extends AnyGenericPredicate,
+  TTransform,
+> = {
+  predicate: TPredicate;
+  transform: TTransform;
+};
+
+type PassthroughTransform<
+  TItem,
+  TPredicate extends GenericPredicate<TItem>,
+> = ItemOrdinalTransform<
+  TItem,
+  TPredicate,
+  ItemOrdinal<NarrowedItem<TItem, TPredicate>>
+>;
+
+type InferredNormalizedPredicateConfig<TItem, TConfig> =
+  TConfig extends ConditionalTransform<
+    infer TPredicate extends GenericPredicate<TItem>,
+    infer TTransform extends AnyUnaryFunction
+  >
+    ? TTransform extends ItemOrdinalTransform<TItem, TPredicate, unknown>
+      ? NormalizedPredicateConfig<TPredicate, TTransform>
+      : never
+    : TConfig extends GenericPredicate<TItem>
+      ? NormalizedPredicateConfig<TConfig, PassthroughTransform<TItem, TConfig>>
+      : never;
+
+type NormalizedPredicateConfigTuple<
+  TItem,
+  TConfigTuple extends readonly unknown[],
+> = {
+  [TIndex in keyof TConfigTuple]: InferredNormalizedPredicateConfig<
+    TItem,
+    TConfigTuple[TIndex]
+  >;
+};
+
+type AnyNormalizedPredicateConfig = NormalizedPredicateConfig<
+  AnyGenericPredicate,
+  AnyUnaryFunction
+>;
+
+type GenericNormalizedPredicateConfig<TItem> = NormalizedPredicateConfig<
+  GenericPredicate<TItem>,
+  GenericItemOrdinalTransform<TItem>
+>;
 
 type SplitListResult<
-  TItem,
-  TPredicateTuple extends Multiton<AnyPredicate<TItem>>,
+  TNormalizedPredicateConfigTuple extends
+    readonly AnyNormalizedPredicateConfig[],
 > = {
-  [TIndex in keyof TPredicateTuple]: Simplify<
-    ResultSublistItem<TItem, TPredicateTuple[TIndex]>
+  [TIndex in keyof TNormalizedPredicateConfigTuple]: ReturnType<
+    TNormalizedPredicateConfigTuple[TIndex]['transform']
   >[];
+};
+
+type ValidatedPredicateConfig<TItem, TConfig> =
+  TConfig extends ConditionalTransform<
+    infer TPredicate extends GenericPredicate<TItem>,
+    AnyUnaryFunction
+  >
+    ? readonly [TPredicate, ItemOrdinalTransform<TItem, TPredicate, unknown>]
+    : TConfig;
+
+type ValidatedPredicateConfigTuple<
+  TItem,
+  TConfigTuple extends readonly unknown[],
+> = {
+  [TIndex in keyof TConfigTuple]: ValidatedPredicateConfig<
+    TItem,
+    TConfigTuple[TIndex]
+  >;
+};
+
+type SplitListProps<
+  TItem,
+  TPredicateConfigTuple extends Multiton<PredicateConfig<TItem>>,
+> = {
+  list: readonly TItem[];
+  predicates: ValidatedPredicateConfigTuple<TItem, TPredicateConfigTuple>;
 };
 
 /** Temporary helper predicate until safeSplitList exists. Always returns true */
@@ -43,32 +136,49 @@ export const isRemainingListItem = <TItem>(arg: TItem): arg is typeof arg =>
 
 /**
  * Takes a list, and two or more predicates, and splits the list into sublists by predicate.
+ * Result items are ordinals preserving the position in the original list.
+ * Pass a [predicate, transform] tuple in place of a predicate for an immediate transform.
  *
  * Throws an error if an item fails to match any predicate.
  */
 export const splitList = <
   TItem,
-  TPredicateTuple extends Multiton<AnyPredicate<TItem>>,
+  const TPredicateConfigTuple extends Multiton<PredicateConfig<TItem>>,
 >({
   list,
   predicates,
-}: SplitListProps<TItem, TPredicateTuple>): SplitListResult<
-  TItem,
-  TPredicateTuple
+}: SplitListProps<TItem, TPredicateConfigTuple>): SplitListResult<
+  NormalizedPredicateConfigTuple<TItem, TPredicateConfigTuple>
 > => {
-  const errorPredicate = (item: TItem): item is TItem => true;
+  const errorPredicate = () => true;
 
-  type TKey = AnyPredicate<TItem>;
-  type TSubvalue = ResultSublistItem<TItem, AnyPredicate<TItem>>;
+  type TKey = GenericNormalizedPredicateConfig<TItem>;
+  type TSubvalue = ItemOrdinal<TItem>;
   type TValue = TSubvalue[];
   type Subentry = Entry<TKey, TSubvalue>;
 
-  const allPredicates = [...predicates, errorPredicate];
+  const normalizedConfigs = [...predicates, errorPredicate].map(
+    (value): TKey => {
+      if (typeof value === 'function') {
+        return {
+          predicate: value,
+          transform: passthrough,
+        };
+      }
+
+      return {
+        predicate: value[0],
+        transform: value[1],
+      };
+    },
+  );
 
   const subitemListByPredicate = new CustomMap<TKey, TValue, TSubvalue>({
-    initialKeys: allPredicates,
+    initialKeys: normalizedConfigs,
     initialSubentries: list.map((item, index): Subentry => {
-      const predicate = allPredicates.find((predicate) => predicate(item));
+      const predicate = normalizedConfigs.find(({ predicate }) => {
+        return predicate(item);
+      });
 
       assertIsGuaranteed(
         predicate,
@@ -81,20 +191,27 @@ export const splitList = <
     updateValue: CustomList.updateList,
   });
 
-  const subsets = subitemListByPredicate.listValues();
-  const result = subsets.slice(0, predicates.length);
-  const errors = subsets.at(-1);
-  assertIsGuaranteed(errors, 'errorPredicate is always present');
+  const subsets = subitemListByPredicate.listEntries();
+  const sublists = subsets.slice(0, predicates.length);
+  const errorEntry = subsets.at(-1);
+  assertIsGuaranteed(errorEntry, 'errorPredicate is always present');
 
-  const errorIndices = errors.map(({ index }) => index).join(', ');
+  const errorOrdinals = errorEntry[1];
+  const errorIndices = errorOrdinals.map(({ index }) => index).join(', ');
   assertIsEmptyList(
-    errors,
+    errorOrdinals,
     `Items at indices "${errorIndices}" did not match any predicate`,
   );
 
-  return result as SplitListResult<TItem, TPredicateTuple>;
+  const result = sublists.map(([{ transform }, ordinals]) => {
+    return ordinals.map((ordinal) => transform(ordinal));
+  });
+
+  return result as SplitListResult<
+    NormalizedPredicateConfigTuple<TItem, TPredicateConfigTuple>
+  >;
 };
 
-export const extractIndex = <TItem>({ index }: ResultItem<TItem>): number =>
+export const extractIndex = <TItem>({ index }: ItemOrdinal<TItem>): number =>
   index;
-export const extractItem = <TItem>({ item }: ResultItem<TItem>): TItem => item;
+export const extractItem = <TItem>({ item }: ItemOrdinal<TItem>): TItem => item;

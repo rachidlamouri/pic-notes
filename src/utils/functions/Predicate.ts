@@ -13,3 +13,5 @@ export type InferPredicateResult<
     : never;
 
 export type GenericPredicate<TValue> = (value: TValue) => boolean;
+
+export type AnyGenericPredicate = GenericPredicate<any>;

@@ -11,7 +11,7 @@ import {
   splitList,
 } from '../utils/lists/splitList';
 import { toOmniton } from '../utils/lists/toOmniton';
-import { Omniton } from '../utils/lists/ListCardinality';
+import { Multiton, Omniton } from '../utils/lists/ListCardinality';
 import { CustomMap } from '../utils/custom-collections/CustomMap';
 import { CustomList } from '../utils/custom-collections/CustomList';
 
@@ -104,12 +104,14 @@ export class PicturesManager {
       updateValue: CustomList.updateList,
     });
 
-    const [indexedPictureMultitonList] = splitList({
+    const [pictureMultitonList] = splitList({
       list: pictureById.listValues().map(toOmniton),
-      predicates: [isMultiton, isRemainingListItem],
+      predicates: [
+        [isMultiton<Picture>, extractItem<Multiton<Picture>>],
+        isRemainingListItem,
+      ],
     });
 
-    const pictureMultitonList = indexedPictureMultitonList.map(extractItem);
     if (pictureMultitonList.length > 0) {
       const formattedMessage = pictureMultitonList
         .flatMap((duplicates) => {

@@ -212,6 +212,21 @@ export class CustomMap<TKey, TValue, TSubvalue = never> extends Map<
     return result;
   }
 
+  listSubvalues(): TSubvalue[] {
+    const flattenValue = this.flattenValue;
+
+    assertIsDefined(
+      flattenValue,
+      'CustomMap requires options.flattenValue to use listSubvalues',
+    );
+
+    const result = this.listValues().flatMap((value) => {
+      return flattenValue(value);
+    });
+
+    return result;
+  }
+
   static createValue<TKey, TValue, TSubvalue>(
     this: void,
   ): CustomMap<TKey, TValue, TSubvalue> {
