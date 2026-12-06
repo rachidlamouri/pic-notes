@@ -22,6 +22,10 @@ export type HostCodeInput = {
   hostCode: string;
 };
 
+export type OnJoinInput = {
+  guestId: string;
+};
+
 export type OnJoinFailedInput = Rejection['data'];
 
 export type OnForcedLeaveInput = Rejection['data'];
@@ -46,22 +50,11 @@ export abstract class StarNetworkGuestAdapter
     return this.formatVenueLocator(hostCode);
   }
 
-  protected getGuestId({ hostCode }: HostCodeInput): string {
-    return this.formatCohortLocator(hostCode);
-  }
-
   protected onInitLiaison(): void {
     StarNetworkGuestAdapter.assertIsDelimiterFree({
       textName: 'appId',
       text: this.campusId,
       contextualReason: 'appId will conflict with party-planner id formatting',
-    });
-
-    StarNetworkGuestAdapter.assertIsDelimiterFree({
-      textName: 'guestCode',
-      text: this.cohortId,
-      contextualReason:
-        'guestCode will conflict with party-planner id formatting',
     });
 
     this.radio.listen(this.detailChannelId, (carrier) => {
@@ -96,19 +89,18 @@ export abstract class StarNetworkGuestAdapter
     this.join({ hostCode, metadata });
   }
 
-  protected onJoin(): void {
+  protected onJoin({ guestId }: OnJoinInput): void {
     assertIsOperable(
       this.#hostCode,
       'hostCode is cached in Harbinge before calling join on the subclass',
     );
 
     const venueLocator = this.formatVenueLocator(this.#hostCode);
-    const cohortLocator = this.formatCohortLocator(this.#hostCode);
 
     this.radio.send(this.detailChannelId, {
       kind: ChaperoneToButlerCarrierKind.Admission,
       metadata: {},
-      data: { venueLocator, cohortLocator },
+      data: { venueLocator, cohortLocator: guestId },
     });
   }
 

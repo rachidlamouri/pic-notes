@@ -62,7 +62,6 @@ export const assembleHostFobs = (
   bouncer.init({
     radio: bouncerRadio,
     campusId: input.campusId,
-    subcontext: {},
   });
 
   const conciergeSignalingRadio: ConciergeSignalingRadio = new Radio({

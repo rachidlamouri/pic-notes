@@ -35,7 +35,6 @@ import type {
 
 type AssembleGuestFobsInput = {
   campusId: string;
-  cohortId: string;
   singletonRoles: string[];
   perConnectionRoles: string[];
   guestControllerRole: string;
@@ -60,7 +59,6 @@ export const assembleGuestFobs = (
   chaperone.init({
     radio: chaperoneRadio,
     campusId: input.campusId,
-    subcontext: { cohortId: input.cohortId },
   });
 
   const butlerSignalingRadio: ButlerSignalingRadio = new Radio({
@@ -71,7 +69,6 @@ export const assembleGuestFobs = (
     roles: input.perConnectionRoles,
     buildFob: (role, venueLocator) => {
       return assembleGuestFob({
-        cohortId: input.cohortId,
         role,
         signalRoutes: input.signalRoutes,
         signalingRadio: butlerSignalingRadio,
@@ -91,7 +88,6 @@ export const assembleGuestFobs = (
 
   const staticFobEntries = input.singletonRoles.map((role) => {
     const fob = assembleGuestFob({
-      cohortId: input.cohortId,
       role,
       signalRoutes: input.signalRoutes,
       signalingRadio: butlerSignalingRadio,
@@ -123,7 +119,6 @@ export const assembleGuestFobs = (
 };
 
 type AssembleGuestFobInput = {
-  cohortId: string;
   role: string;
   signalRoutes: GenericSignalRoute[];
   signalingRadio: ButlerSignalingRadio;
@@ -213,7 +208,6 @@ const assembleGuestFob = (input: AssembleGuestFobInput): GenericFob => {
     Radio.pair(input.signalingRadio, fobRadio, systemChannelId);
 
     const system = new GuestController({
-      id: input.cohortId,
       radio: fobRadio,
     });
 

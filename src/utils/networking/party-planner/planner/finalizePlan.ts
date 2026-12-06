@@ -155,10 +155,9 @@ export const finalizePlan = (input: FinalizePlanInput): GenericFobBuilders => {
         connectionMetadataSchema: input.connectionMetadataSchema,
       });
     },
-    buildGuestFobs: (networkGuestFactory, guestId) => {
+    buildGuestFobs: (networkGuestFactory) => {
       return assembleGuestFobs({
         campusId: input.appId,
-        cohortId: guestId,
         singletonRoles: input.guestFobRoles.singletonRoles.list(),
         perConnectionRoles: input.guestFobRoles.perConnectionRoles.list(),
         guestControllerRole: input.guestFobRoles.controllerRole,

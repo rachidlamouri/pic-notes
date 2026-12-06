@@ -4,10 +4,9 @@ import type { Inhabiton } from '../../../lists/ListCardinality';
 import { partyScanner } from '../shared/PartyScanner';
 import type { AnyRadio } from '../shared/Radio';
 
-export type LiaisonContext<TRadio extends AnyRadio, TSubcontext> = {
+export type LiaisonContext<TRadio extends AnyRadio> = {
   radio: TRadio;
   campusId: string;
-  subcontext: TSubcontext;
 };
 
 export type AssertIsDelimiterFreeInput = {
@@ -16,7 +15,7 @@ export type AssertIsDelimiterFreeInput = {
   contextualReason: string;
 };
 
-export abstract class Liaison<TRadio extends AnyRadio, TSubcontext> {
+export abstract class Liaison<TRadio extends AnyRadio> {
   static readonly #LOCATOR_DELIMITER = '_';
 
   protected static assertIsDelimiterFree({
@@ -61,21 +60,13 @@ export abstract class Liaison<TRadio extends AnyRadio, TSubcontext> {
     return partyScanner.formatDetailChannelId();
   }
 
-  init({
-    radio,
-    campusId,
-    subcontext,
-  }: LiaisonContext<TRadio, TSubcontext>): void {
+  init({ radio, campusId }: LiaisonContext<TRadio>): void {
     this.#radio = radio;
     this.#campusId = campusId;
 
-    this.onInitSubcontext(subcontext);
     this.onInitLiaison();
     this.onInit();
   }
-
-  /** Implemented by direct Liaison subclasses */
-  protected abstract onInitSubcontext(subcontext: TSubcontext): void;
 
   /** Implemented by the soiree adapters */
   protected abstract onInitLiaison(): void;

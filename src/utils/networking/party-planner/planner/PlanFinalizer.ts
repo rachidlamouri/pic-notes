@@ -45,7 +45,6 @@ export type FobBuilders<
   >;
   buildGuestFobs: (
     guestFactory: StarNetworkGuestFactory,
-    guestId: string,
   ) => BuiltGuestFobs<
     TGuestRole,
     THostRole,

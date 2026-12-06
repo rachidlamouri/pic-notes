@@ -15,7 +15,6 @@ import type { ControlReceiver, ControlSender } from './StewardController';
 import { SystemController } from './SystemController';
 
 type GuestControllerInput = {
-  id: string;
   radio: CohortFobSignalingRadio;
 };
 
@@ -27,8 +26,6 @@ export class GuestController extends SystemController {
   #isConnecting = false;
   #guestId: string | null = null;
   #hostCode: string | null = null;
-
-  readonly id: string;
 
   readonly send: ControlSender<{
     join: JoinData;
@@ -65,10 +62,8 @@ export class GuestController extends SystemController {
     return this.guestId;
   }
 
-  constructor({ id, radio }: GuestControllerInput) {
+  constructor({ radio }: GuestControllerInput) {
     super();
-
-    this.id = id;
 
     const systemChannelId = partyScanner.formatSystemChannelId();
 
