@@ -8,5 +8,5 @@
     "target": "esnext",
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src"]
+  "include": ["src", "vitest.config.mts"]
 }
