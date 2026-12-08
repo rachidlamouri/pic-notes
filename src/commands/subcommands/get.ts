@@ -10,12 +10,12 @@ export class Get extends Command<CommandName.Get> {
   name = CommandName.Get as const;
   description =
     "Prints either the latest picture's metadata or the metadata for the given id";
-  examples = ['--latest', '<id>'];
+  examples = ['--latest', '<id>', '--json --latest', '--json <id>'];
 
   run(commandArgs: string[]): void {
     const {
       positionals: [inputId],
-      options: { latest },
+      options: { latest, json: printsJson },
     } = parseArgs({
       args: commandArgs,
       positionals: [
@@ -26,6 +26,10 @@ export class Get extends Command<CommandName.Get> {
       options: [
         {
           name: 'latest',
+          type: ParseableType.Boolean,
+        },
+        {
+          name: 'json',
           type: ParseableType.Boolean,
         },
       ],
@@ -51,6 +55,6 @@ export class Get extends Command<CommandName.Get> {
     }
 
     const meta = this.metadataManager.getMetaById(id);
-    withExit(0, printMeta, meta);
+    withExit(0, printMeta, meta, undefined, undefined, undefined, printsJson);
   }
 }

@@ -1,48 +1,71 @@
-import { createServer } from 'node:http';
-import { buildHostFobs, HOST_CODE } from '../party-plan/party';
-import { SERVER_PORT } from '../party-plan/partyPorts';
-import { buildPartyPlugHostAdapter } from '../utils/networking/party-plug/PartyPlugHostAdapter';
+import { createReadStream } from 'node:fs';
+import { z } from 'zod';
+import { HOST_CODE } from '../party-plan/party';
+import { isSuboperable } from '../utils/operability/isSuboperable';
+import { getPicture } from './getPicture';
+import { createHostFob } from './hostFob';
+import { PictureIdSchema } from './PictureIdSchema';
+import { createRoute, path } from './route';
+import { runCommand } from './runCommand';
 
-const httpServer = createServer();
+const DEFAULT_COMMAND = 'list 10';
 
-const { hostFob } = buildHostFobs(
-  buildPartyPlugHostAdapter({
-    start: (socketIoServer, adapterDelegate) => {
-      socketIoServer.attach(httpServer);
+const CommandBodySchema = z.object({ command: z.string() });
 
-      httpServer.once('error', (error) => {
-        adapterDelegate.onStartHostingFailed({ reason: error.message });
+const routes = [
+  createRoute({
+    method: 'GET',
+    path: path`/api/pic/${PictureIdSchema}`,
+    body: z.void(),
+    controller: (response, [id]) => {
+      const meta = getPicture(id);
+
+      if (isSuboperable(meta)) {
+        response.writeHead(404).end();
+        return;
+      }
+
+      response.writeHead(200, { 'Content-Type': 'image/png' });
+
+      const fileStream = createReadStream(meta.filePath);
+      fileStream.on('error', () => {
+        response.destroy();
       });
-
-      httpServer.listen(SERVER_PORT, () => {
-        adapterDelegate.onHostingStarted();
-      });
-    },
-    stop: () => {
-      httpServer.close();
+      fileStream.pipe(response);
     },
   }),
-);
+  createRoute({
+    method: 'POST',
+    path: path`/api/commands`,
+    body: CommandBodySchema,
+    controller: (response, _args, { command }) => {
+      const list = runCommand(command);
+      const responseBody = JSON.stringify({ list });
+      response
+        .writeHead(200, { 'Content-Type': 'application/json' })
+        .end(responseBody);
+    },
+  }),
+];
 
-hostFob.system.on.hostingStarted(() => {
-  console.log(`hosting on port ${SERVER_PORT}`);
-});
-
-hostFob.system.on.startHostingFailed(({ reason }) => {
-  console.log(`start hosting failed: ${reason}`);
-});
+const { hostFob, onValetFob } = createHostFob(routes);
 
 hostFob.system.on.guestJoined(({ guestId }) => {
   console.log(`guest joined: ${guestId}`);
 });
 
-hostFob.system.on.guestLeft(({ guestId }) => {
-  console.log(`guest left: ${guestId}`);
-});
+onValetFob((valetFob) => {
+  const sendListUpdate = (input: string) => {
+    try {
+      valetFob.signal.send.guest.updateList({ list: runCommand(input) });
+    } catch (error) {
+      console.log(`command failed: ${input}`, error);
+    }
+  };
 
-hostFob.signal.on.guest.ping(() => {
-  console.log('ping from guest');
-  hostFob.signal.send.guest.ping({});
+  valetFob.signal.on.guest.ready(() => {
+    sendListUpdate(DEFAULT_COMMAND);
+  });
 });
 
 hostFob.system.send.startHosting({ hostCode: HOST_CODE });

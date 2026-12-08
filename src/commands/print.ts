@@ -16,7 +16,13 @@ export const printMeta = (
   includeDivider = false,
   longestTagNameLength = 0,
   indexSet = new Set<string>(),
+  printsJson = false,
 ) => {
+  if (printsJson) {
+    console.log(JSON.stringify(meta.toJson()));
+    return;
+  }
+
   const tags = [...meta.tagMap.values()].sort((tagA, tagB) => {
     if (indexSet.has(tagA.name) && !indexSet.has(tagB.name)) {
       return -1;
@@ -88,9 +94,11 @@ export const printNoData = () => {
 export const printMetaList = (
   metaList: readonly Meta[],
   metadataManager: MetadataManager,
+  printsJson = false,
 ) => {
   if (metaList.length === 0) {
     printNoData();
+    return;
   }
 
   const sortedList = [...metaList].sort((metaA, metaB) => {
@@ -104,6 +112,12 @@ export const printMetaList = (
 
     return -1;
   });
+
+  if (printsJson) {
+    const metaJsonList = sortedList.map((meta) => meta.toJson());
+    console.log(JSON.stringify(metaJsonList));
+    return;
+  }
 
   const longestTagNameLength = Math.max(
     ...metaList.flatMap((meta) => {
@@ -121,4 +135,18 @@ export const printMetaList = (
       indexSet,
     );
   });
+};
+
+export const printSearchResults = (
+  metaList: readonly Meta[],
+  resultCount: number,
+  metadataManager: MetadataManager,
+  printsJson = false,
+) => {
+  if (!printsJson) {
+    console.log(`Found ${resultCount}; Showing ${metaList.length}`);
+    printDivider();
+  }
+
+  printMetaList(metaList, metadataManager, printsJson);
 };

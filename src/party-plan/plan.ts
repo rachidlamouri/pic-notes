@@ -11,6 +11,7 @@ export const plan = planParty({
     guestControllerRole: 'guest',
     host: {
       host: FobIssuance.Singleton,
+      valet: FobIssuance.PerConnection,
     },
     hostControllerRole: 'host',
   },

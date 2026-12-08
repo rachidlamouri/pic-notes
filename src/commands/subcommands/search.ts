@@ -4,7 +4,7 @@ import { parseSearch } from '../../tag-language/searchParser';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
 import { MetadataManager } from '../metadataManager';
-import { printDivider, printMetaList } from '../print';
+import { printSearchResults } from '../print';
 import { withExit } from '../withExit';
 
 export class Search extends Command<CommandName.Search> {
@@ -12,7 +12,7 @@ export class Search extends Command<CommandName.Search> {
 
   name = CommandName.Search as const;
   description = `Looks up metadata by tag name and values. See README for syntax. Accepts an optional "limit" option that defaults to ${Search.DEFAULT_LIMIT} and must be less than or equal to ${Search.DEFAULT_LIMIT}.`;
-  examples = ['<query>', '<query> --limit <n>'];
+  examples = ['<query>', '<query> --limit <n>', '<query> --json'];
 
   // runQuery(query: string) {
   //   const rootNode = parseSearch(query);
@@ -104,7 +104,7 @@ export class Search extends Command<CommandName.Search> {
   run(commandArgs: string[]): void {
     const {
       positionals,
-      options: { limit = 100 },
+      options: { limit = 100, json: printsJson },
     } = parseArgs({
       args: commandArgs,
       positionals: [],
@@ -113,7 +113,11 @@ export class Search extends Command<CommandName.Search> {
           name: 'limit',
           type: ParseableType.Number,
         },
-      ],
+        {
+          name: 'json',
+          type: ParseableType.Boolean,
+        },
+      ] as const,
     });
 
     if (limit < 1 || limit > Search.DEFAULT_LIMIT) {
@@ -136,10 +140,13 @@ export class Search extends Command<CommandName.Search> {
       });
     }
 
-    withExit(0, () => {
-      console.log(`Found ${resultCount}; Showing ${limitedList.length}`);
-      printDivider();
-      printMetaList(limitedList, this.metadataManager);
-    });
+    withExit(
+      0,
+      printSearchResults,
+      limitedList,
+      resultCount,
+      this.metadataManager,
+      printsJson,
+    );
   }
 }

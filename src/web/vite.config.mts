@@ -9,6 +9,9 @@ export default defineConfig({
     port: WEB_PORT,
     strictPort: true,
     proxy: {
+      '/api': {
+        target: `http://localhost:${SERVER_PORT}`,
+      },
       '/socket.io': {
         target: `http://localhost:${SERVER_PORT}`,
         ws: true,

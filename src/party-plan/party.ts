@@ -1,9 +1,13 @@
 import { plan } from './plan';
-import { pingSignal } from './signals/pingSignal';
+import { readySignal } from './signals/readySignal';
+import { updateListSignal } from './signals/updateListSignal';
 
 export const HOST_CODE = 'local';
 
-export const { buildHostFobs, buildGuestFobs } = plan.finalize([pingSignal]);
+export const { buildHostFobs, buildGuestFobs } = plan.finalize([
+  readySignal,
+  updateListSignal,
+]);
 
 export type AppHostFobs = ReturnType<typeof buildHostFobs>;
 

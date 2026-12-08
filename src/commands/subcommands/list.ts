@@ -10,11 +10,12 @@ export class List extends Command<CommandName.List> {
 
   name = CommandName.List as const;
   description = `Prints the latest n metadata. n defaults to ${List.DEFAULT_COUNT} and must be greater than zero or less than or equal to the default.`;
-  examples = ['', '<n>'];
+  examples = ['', '<n>', '--json', '--json <n>'];
 
   run(commandArgs: string[]): void {
     const {
       positionals: [count = List.DEFAULT_COUNT],
+      options: { json: printsJson },
     } = parseArgs({
       args: commandArgs,
       positionals: [
@@ -22,7 +23,12 @@ export class List extends Command<CommandName.List> {
           type: ParseableType.Number,
         },
       ] as const,
-      options: [],
+      options: [
+        {
+          name: 'json',
+          type: ParseableType.Boolean,
+        },
+      ],
     });
 
     if (count < 1 || count > List.DEFAULT_COUNT) {
@@ -32,6 +38,6 @@ export class List extends Command<CommandName.List> {
     const metaSublist = Object.values(
       this.metadataManager.metadata.metaById,
     ).slice(-count);
-    withExit(0, printMetaList, metaSublist, this.metadataManager);
+    withExit(0, printMetaList, metaSublist, this.metadataManager, printsJson);
   }
 }

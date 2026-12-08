@@ -158,7 +158,7 @@ const assembleGuestFob = (input: AssembleGuestFobInput): GenericFob => {
             signalName: signalRoute.signalName,
             routeId: signalRoute.routeId,
           },
-          data: StandardObjectSchema.parse(payload),
+          data: StandardObjectSchema.parse(payload ?? {}),
         });
       };
 

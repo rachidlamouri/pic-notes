@@ -3,6 +3,7 @@ import { parseArgs } from '../parse-args/parseArgs';
 import { assertIsGuaranteed } from '../utils/undefined/assertIsGuaranteed';
 import { CommandsByName } from './buildCommandsByName';
 import { CommandName, isCommandName } from './commandName';
+import { ID_REGEX } from './isIdParseable';
 import { MetadataManager } from './metadataManager';
 import { PicturesManager } from './picturesManager';
 import { Timestamp } from './timestamp';
@@ -62,15 +63,8 @@ export abstract class Command<TCommandName extends CommandName>
     }
   }
 
-  static ID_REGEX =
-    /^((((?<year>\d{4}|\d{2})-?)?((?<month>\d{2})-?))?(?<day>\d{2}):?)?(?<hour>\d{2})-?(?<minuteTens>\d)-?(?<minuteOnes>\d)-?(?<second>\d{2})$/;
-
-  static isIdParseable(inputId: string) {
-    return Command.ID_REGEX.test(inputId);
-  }
-
   static parseInputId(inputId: string) {
-    const match = inputId.match(Command.ID_REGEX);
+    const match = inputId.match(ID_REGEX);
 
     if (match?.groups === undefined) {
       withExit(1, console.log, 'Invalid id format');

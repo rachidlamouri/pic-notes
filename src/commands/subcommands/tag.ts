@@ -2,6 +2,7 @@ import { ParseableType } from '../../parse-args/parseableType';
 import { parseArgs } from '../../parse-args/parseArgs';
 import { Command } from '../command';
 import { CommandName } from '../commandName';
+import { isIdParseable } from '../isIdParseable';
 import { printMetaList } from '../print';
 import { withExit } from '../withExit';
 import { parseModification } from '../../tag-language/modificationParser';
@@ -71,7 +72,7 @@ export class Tag extends Command<CommandName.Tag> {
     }
 
     const firstNonIdIndex = positionals.findIndex((value) => {
-      return !Command.isIdParseable(value);
+      return !isIdParseable(value);
     });
     const explicitPositionalIds = positionals.filter((_, index) => {
       return index < firstNonIdIndex;
